@@ -6,6 +6,33 @@
 
 **Ejercicio previo del alumno:** «Migración de FlowSync de SQLite a PostgreSQL» (publicado en la plataforma). La clase no lo resuelve: parte de `s3/start`, que ya trae PostgreSQL.
 
+## Dónde está el material
+
+El guion vive en `main`, en `guides/s03/guion.md`. Todo lo demás está en la rama **`clase/s03-ensayo`**, en su carpeta `guides/s03/`:
+
+| En la rama | Qué es | En este guion |
+|---|---|---|
+| `guides/s03/preparacion/` | Scripts, SQL, diffs y migraciones de plan B | `$PREP` |
+| `guides/s03/ensayo/` | Prompts y salidas del ensayo | `$ENSAYO` |
+| `guides/s03/checklist-demos.md` | Preparación y vuelta al estado inicial | — |
+| `guides/s03/hechos-del-repo.md` | Datos del repo con ruta, línea y rama | — |
+| `guides/s03/pendientes.md` | Decisiones abiertas y cambios propuestos | — |
+
+Para consultarlo sin cambiar de rama, desde el repositorio:
+
+```bash
+git show clase/s03-ensayo:guides/s03/checklist-demos.md
+```
+
+Para prepararlo, cópialo fuera del repositorio:
+
+```bash
+mkdir -p ~/clase-s03/material
+git archive clase/s03-ensayo:guides/s03 | tar -x -C ~/clase-s03/material
+```
+
+La clase se da en un worktree aparte (checklist, apartado 2): así este guion sigue a la vista en `main` y el agente no lo lee.
+
 ## Requisitos previos del mentor
 
 | Herramienta | Versión ensayada (04-12-2026) |
@@ -18,11 +45,11 @@
 | Postgres MCP Pro | commit `03c9b316` de `main` (la 0.3.0 publicada no se instala) |
 | Squawk | 2.74.0 (`squawk-cli`) |
 
-- **Ramas.** Partes de `s3/start` (`43350bd`), que ya trae PostgreSQL y el ADR 0003 de borrado lógico, y creas `clase/s03` a partir de ella. Todo lo de la clase va sobre `clase/s03`.
+- **Ramas.** Partes de `s3/start` (`43350bd`), que ya trae PostgreSQL y el ADR 0003 de borrado lógico, y creas `clase/s03` a partir de ella, en su propio worktree. Todo lo de la clase va sobre `clase/s03`.
 - **Preparación hecha** según `checklist-demos.md`: base levantada con los datos de prueba, permisos y `.mcp.json` aplicados, servidor MCP probado y contraseñas en tu entorno.
 - **El rol `agente_lectura` se crea en directo** (bloque 1). **La semilla de volumen se carga en directo** (bloque 6, 3 segundos).
-- **Tu material está fuera del repositorio**, en `~/clase-s03/material`. En el ensayo, el agente leyó los archivos de preparación cuando estaban dentro.
-- Datos de este guion: `hechos-del-repo.md`. Lo marcado **sin verificar** o **sin ensayar en interactivo** se comprueba en tu ensayo general.
+- **Para la clase, tu material está copiado fuera del repositorio**, en `~/clase-s03/material`. En el ensayo, el agente leyó los archivos de preparación cuando estaban dentro.
+- Datos de este guion: `hechos-del-repo.md`, en el material. Lo marcado **sin verificar** o **sin ensayar en interactivo** se comprueba en tu ensayo general.
 
 ## Terminales
 
@@ -80,7 +107,7 @@ Los 120 minutos no la incluyen. El ensayo mide las esperas del agente, no tu rit
 **Puntos para el mentor**
 - El ejercicio previo era la migración de FlowSync de SQLite a PostgreSQL. Hoy todos partimos de `s3/start`, con la migración ya hecha.
 - En los módulos 1 y 2, un error del agente se quedaba en un archivo que se revisa en un PR. En la base puede borrar datos o bloquear la aplicación.
-- El hilo de hoy es la fecha límite de FlowSync, `tasks.due_date`, y T1 · Borrar tarea (primer ticket de E2-10), con el borrado lógico del ADR 0003.
+- El hilo de hoy es la fecha límite de FlowSync, `tasks.due_date`, y T1 · Borrar tarea (E2-10), la tarea de la sesión 02, ahora con el borrado lógico del ADR 0003.
 - El recorrido: acceso, auditoría, modelo, migración, consulta, índice, migración por fases y diagnóstico.
 - Lo que cambia respecto a otras clases: hay cosas que no se arreglan con `git revert`.
 
@@ -284,7 +311,8 @@ ORDER BY contype, conname;
 **Objetivo del bloque.** Que el alumno sea capaz de revisar la propuesta de modelo de un agente antes de que exista ninguna migración.
 
 **Puntos para el mentor**
-- La historia es E2-10 y su primer ticket, T1 · Borrar tarea. RF-12 se enmendó: borrar manda a la papelera.
+- La tarea es T1 · Borrar tarea (E2-10), la misma de la sesión 02.
+- En la sesión 02 decidimos borrado físico porque no había papelera, y dejamos escrito que se revisaría si entraba una. RF-12 se enmendó: ahora hay papelera, y el ADR 0003 de esta rama decide borrado lógico. El `DELETE` que implementamos entonces no está en `s3/start`.
 - El ADR 0003 decide `deleted_at`. `NULL` es tarea activa.
 - Cardinalidad: `users` a `tasks` es uno a muchos; la tarea tiene un responsable obligatorio (`assignee_id` es `NOT NULL`) y una persona puede no tener tareas.
 - Qué revisar: datos derivados (no se guarda «está borrada» ni «está vencida»), tipos, restricciones, datos sensibles (como el caso de la tarjeta guardada de la lección) y normalización.
